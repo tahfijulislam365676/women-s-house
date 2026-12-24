@@ -8,7 +8,9 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export type AuthState = { error?: string; info?: string };
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const SITE_URL =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.NODE_ENV === "production" ? "https://womenshouse.shop" : "http://localhost:3000");
 
 const email = z.string().trim().toLowerCase().email("email_invalid");
 const password = z.string().min(8, "password_short").max(72, "invalid_input");
