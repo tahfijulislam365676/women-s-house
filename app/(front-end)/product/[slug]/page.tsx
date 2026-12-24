@@ -74,8 +74,24 @@ async function ProductContent({
             : {}),
     };
 
+    const site = process.env.NEXT_PUBLIC_SITE_URL || "https://womenshouse.shop";
+    const crumbs = [
+        { name: "Women's House", url: site },
+        { name: "Shop", url: `${site}/shop` },
+        { name: product.name.en || product.name.bn, url: `${site}/product/${slug}` },
+    ];
+    const breadcrumbLd = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.url })),
+    };
+
     return (
         <>
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }}
+            />
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{

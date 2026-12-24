@@ -14,10 +14,17 @@ export async function generateMetadata({
     const { slug } = await params;
     const category = (await getCategoryTree()).find((c) => c.slug === slug);
     if (!category) return {};
+    const title = `${category.name.en} | ${category.name.bn} | Women's House`;
+    const description =
+        category.description.bn ||
+        category.description.en ||
+        `Women's House (উইমেন্স হাউস) থেকে অনলাইনে ${category.name.bn} কিনুন। Shop ${category.name.en} online in Bangladesh.`;
+
     return {
-        title: `${category.name.en} | Women's House`,
-        description: category.description.en || undefined,
+        title,
+        description,
         alternates: { canonical: `/shop/${slug}` },
+        openGraph: { title, description, type: "website", url: `/shop/${slug}`, images: ["/website_logo_512.png"] },
     };
 }
 
