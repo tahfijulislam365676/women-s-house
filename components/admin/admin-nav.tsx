@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { Boxes, ExternalLink, LayoutDashboard, LayoutTemplate, Mail, Package, Settings, ShoppingBag, Star, Tags, Ticket, Truck, Users, ShieldCheck, UserCircle, History, Wallet } from "lucide-react";
 
@@ -18,6 +18,12 @@ const links = [
     { href: "/admin/newsletter", need: "newsletter.manage", label: "নিউজলেটার", icon: Mail, exact: false },
     { href: "/admin/settings", need: "settings.manage", label: "সেটিংস", icon: Settings, exact: false },
 ];
+
+// Shows at once that a click was received, while the next page loads.
+function Pending() {
+    const { pending } = useLinkStatus();
+    return pending ? <span aria-hidden className="ml-auto h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" /> : null;
+}
 
 export default function AdminNav({ isOwner, permissions }: { isOwner: boolean; permissions: string[] }) {
     const pathname = usePathname();
@@ -45,7 +51,7 @@ export default function AdminNav({ isOwner, permissions }: { isOwner: boolean; p
                         }`}
                     >
                         <Icon className="h-4 w-4" />
-                        {label}
+                        {label}<Pending />
                     </Link>
                 );
             })}

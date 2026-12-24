@@ -1,5 +1,6 @@
 import { LEGACY_PERMISSIONS } from "@/lib/admin/permissions";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -15,7 +16,8 @@ export type SessionProfile = {
 };
 
 /** The logged-in user and their profile, or null for visitors. */
-export async function getSessionProfile(): Promise<SessionProfile | null> {
+// cache(): the layout and the page of one request share a single lookup.
+export const getSessionProfile = cache(async (): Promise<SessionProfile | null> => {
     if (!isSupabaseConfigured()) return null;
 
     const supabase = await createClient();
@@ -24,23 +26,19 @@ export async function getSessionProfile(): Promise<SessionProfile | null> {
     } = await supabase.auth.getUser();
     if (!user) return null;
 
-    const { data: profile, error } = await supabase
-        .from("profiles")
-        .select("full_name, email, role, is_active")
-        .eq("id", user.id)
-        .maybeSingle();
+    // Ask for everything at once instead of one query after another.
+    const [{ data: profile, error }, owner, mine] = await Promise.all([
+        supabase.from("profiles").select("full_name, email, role, is_active").eq("id", user.id).maybeSingle(),
+        supabase.from("profiles").select("is_owner").eq("id", user.id).maybeSingle(),
+        supabase.rpc("my_permissions"),
+    ]);
     if (error) console.error("profile query failed:", error.code, error.message);
 
     let isOwner = false;
-    if (profile?.role === "super_admin") {
-        const owner = await supabase.from("profiles").select("is_owner").eq("id", user.id).maybeSingle();
-        // 42703 = column not there yet (migration 009 not run): the only admin is the owner.
-        isOwner = owner.error ? owner.error.code === "42703" : owner.data?.is_owner === true;
-    }
-
     let permissions: string[] = [];
     if (profile?.role === "super_admin") {
-        const mine = await supabase.rpc("my_permissions");
+        // 42703 = column not there yet (migration 009 not run): the only admin is the owner.
+        isOwner = owner.error ? owner.error.code === "42703" : owner.data?.is_owner === true;
         const missing = mine.error?.code === "PGRST202" || mine.error?.code === "42883";
         // Any other error gives no permissions at all.
         permissions = missing ? LEGACY_PERMISSIONS : ((mine.data ?? []) as string[]);
@@ -56,7 +54,7 @@ export async function getSessionProfile(): Promise<SessionProfile | null> {
         isActive: profile?.is_active ?? true,
         profileStatus: error ? "error" : profile ? "ok" : "missing",
     };
-}
+});
 
 /** Use at the top of every admin page and every admin action. */
 export async function requireAdmin(): Promise<SessionProfile> {

@@ -196,3 +196,20 @@ html[lang="bn"] select {
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
 }
+/* ---- Motion ---- */
+@keyframes wh-rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes wh-pop { from { opacity: 0; scale: 0.94; translate: 0 8px; } }
+
+@media (prefers-reduced-motion: no-preference) {
+    .page-enter { animation: wh-rise 0.35s ease-out backwards; }
+    /* cards and rows arrive one after another */
+    .page-enter .grid > * { animation: wh-rise 0.4s ease-out backwards; }
+    .page-enter .grid > :nth-child(2) { animation-delay: 0.05s; }
+    .page-enter .grid > :nth-child(3) { animation-delay: 0.1s; }
+    .page-enter .grid > :nth-child(4) { animation-delay: 0.15s; }
+    .page-enter .grid > :nth-child(n + 5) { animation-delay: 0.2s; }
+    /* things that appear after a click */
+    [role="dialog"], [role="menu"], [role="listbox"], [role="alert"], [role="status"],
+    details[open] > :not(summary) { animation: wh-pop 0.25s ease-out backwards; }
+    button:not(:disabled):active { scale: 0.96; }
+}

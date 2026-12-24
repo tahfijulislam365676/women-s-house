@@ -1,5 +1,6 @@
 import { can, requirePermission } from "@/lib/auth/session";
 import Link from "next/link";
+import Form from "next/form";
 import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/format";
 import { countBy, dhakaDate, revenuePeriods, type OrderStat } from "@/lib/admin/stats";
@@ -146,12 +147,12 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
                 <Card label="এই বছরের আয়" value={formatPrice(revenueBy.year)} />
             </div>)}
 
-            <form className="flex flex-wrap items-end gap-3 text-sm">
+            <Form action="/admin" className="flex flex-wrap items-end gap-3 text-sm">
                 <label>শুরুর তারিখ<input type="date" name="from" defaultValue={from} className="mt-1 block rounded-xl border border-[#d7ac3b]/30 bg-white/70 px-3 py-2" /></label>
                 <label>শেষ তারিখ<input type="date" name="to" defaultValue={to} className="mt-1 block rounded-xl border border-[#d7ac3b]/30 bg-white/70 px-3 py-2" /></label>
                 <button type="submit" className="rounded-xl border border-[#d7ac3b]/40 bg-white/60 px-4 py-2 font-semibold text-[#766039]">ফিল্টার</button>
                 <Link href="/admin" className="py-2 font-semibold text-[#b58b2b]">সব দেখুন</Link>
-            </form>
+            </Form>
 
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {reports && <Card label="মোট আয়" value={formatPrice(revenue)} hint="ডেলিভারি হওয়া অর্ডার থেকে" />}

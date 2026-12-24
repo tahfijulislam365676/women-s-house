@@ -314,7 +314,7 @@ export default function Header({ logoUrl = "" }: { logoUrl?: string }) {
 
                     {/* Mobile Categories */}
                     {isMobileMenuOpen && (
-                        <div className="py-3 lg:hidden">
+                        <div className="animate-in fade-in slide-in-from-top-4 duration-300 py-3 lg:hidden">
                             <div className="space-y-1">
 
                                 {menuItems.map((item) => (
