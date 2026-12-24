@@ -1,18 +1,5 @@
-import type { NextConfig } from "next";
-
-// Allow images served from your Supabase Storage (product / category / banner images).
-const supabaseHost = (() => {
-    try {
-        return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname;
-    } catch {
-        return null;
-    }
-})();
-
-const nextConfig: NextConfig = {
-  /* config options here */
-  experimental: {
-    agentFeedback: true,
+    // This avoids loopback TCP connection failures in restricted hosting environments.
+    turbopackPluginRuntimeStrategy: "workerThreads",
     // Product image uploads go through a server action (up to 5 MB per image).
     serverActions: { bodySizeLimit: "25mb" },
   },
