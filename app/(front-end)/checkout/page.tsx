@@ -1,3 +1,4 @@
+import { listGateways } from "@/lib/payments/gateway";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -10,7 +11,8 @@ export const instant = false;
 
 async function Checkout() {
     await connection(); // payment methods are read fresh for every visit
-    return <CheckoutForm methods={await getActiveMethods()} />;
+    const [methods, gateways] = await Promise.all([getActiveMethods(), listGateways()]);
+    return <CheckoutForm methods={methods} online={gateways.filter((g) => g.enabled).map((g) => ({ id: `gw_${g.id}`, label: g.label }))} />;
 }
 
 export default function CheckoutPage() {

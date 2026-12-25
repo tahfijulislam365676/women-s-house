@@ -314,7 +314,7 @@ export default function Header({ logoUrl = "" }: { logoUrl?: string }) {
 
                     {/* Mobile Categories */}
                     {isMobileMenuOpen && (
-                        <div className="animate-in fade-in slide-in-from-top-4 duration-300 py-3 lg:hidden">
+                        <div className="wh-menu py-3 lg:hidden">
                             <div className="space-y-1">
 
                                 {menuItems.map((item) => (
@@ -356,7 +356,7 @@ export default function Header({ logoUrl = "" }: { logoUrl?: string }) {
 
                                         {item.children &&
                                             activeDropdown === item.name && (
-                                                <div className="ml-4 border-l border-[#d7ac3b]/40 py-1 pl-3">
+                                                <div className="wh-menu ml-4 border-l border-[#d7ac3b]/40 py-1 pl-3">
 
                                                     {item.children.map((child) => (
                                                         <Link

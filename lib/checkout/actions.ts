@@ -5,6 +5,8 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSessionProfile } from "@/lib/auth/session";
 import { ORDER_METHOD } from "@/lib/payments/manual";
+import { listGateways, startPayment } from "@/lib/payments/gateway";
+import { GATEWAYS } from "@/lib/payments/gateway-types";
 import { getActiveMethods } from "@/lib/payments/manual-queries";
 import { DISTRICT_VALUES } from "./districts";
 import { normalizePhone } from "./phone";
@@ -67,7 +69,9 @@ export async function placeOrder(
     const note = field(formData, "note").slice(0, 300);
 
     const chosen = field(formData, "paymentMethod");
-    const manual = chosen === "cod" ? null : (await getActiveMethods()).find((m) => m.id === chosen);
+    const gateway = chosen.startsWith("gw_") ? (await listGateways()).find((g) => `gw_${g.id}` === chosen && g.enabled) : null;
+    if (gateway === undefined) return { error: "payment_unavailable" };
+    const manual = chosen === "cod" || gateway ? null : (await getActiveMethods()).find((m) => m.id === chosen);
     if (manual === undefined) return { error: "payment_unavailable" };
     const trxId = field(formData, "trxId").toUpperCase();
     const sender = field(formData, "senderNumber").slice(0, 40);
@@ -117,7 +121,7 @@ export async function placeOrder(
         p_area: area || null,
         p_address_line: address,
         p_delivery_note: note || null,
-        p_payment_method: manual ? ORDER_METHOD[manual.type] : "cod",
+        p_payment_method: gateway ? GATEWAYS[gateway.id].method : manual ? ORDER_METHOD[manual.type] : "cod",
         p_coupon_code: coupon || null,
         p_items: items.data.map((i) => ({ variant_id: i.variantId, quantity: i.quantity })),
     });
@@ -143,5 +147,23 @@ export async function placeOrder(
         .eq("id", data as string)
         .single();
 
-    redirect(`/order-confirmation?order=${encodeURIComponent(order?.order_number ?? "")}`);
+    let target = `/order-confirmation?order=${encodeURIComponent(order?.order_number ?? "")}`;
+    if (gateway && order) {
+        // The amount comes from the database, never from the browser.
+        const { data: payment } = await admin.from("payments").select("id, amount, status").eq("order_id", data as string).maybeSingle();
+        if (payment && payment.status !== "paid") {
+            let payUrl = "";
+            try {
+                const site = process.env.NEXT_PUBLIC_SITE_URL || "https://womenshouse.shop";
+                const started = await startPayment(gateway, { number: order.order_number, amount: Number(payment.amount), name, phone, email, address, city: district }, site);
+                const saved = await admin.from("payments").update({ provider: gateway.id, provider_reference: started.reference }).eq("id", payment.id);
+                if (saved.error) throw saved.error;
+                payUrl = started.url;
+            } catch (error) {
+                console.error("payment start failed", gateway.id, order.order_number, error);
+            }
+            target = payUrl || `${target}&payment=failed`;
+        }
+    }
+    redirect(target);
 }

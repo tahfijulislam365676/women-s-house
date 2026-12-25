@@ -2,7 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, ExternalLink, LayoutDashboard, LayoutTemplate, Mail, Package, Settings, ShoppingBag, Star, Tags, Ticket, Truck, Users, ShieldCheck, UserCircle, History, Wallet } from "lucide-react";
+import { Boxes, ExternalLink, LayoutDashboard, LayoutTemplate, Mail, Package, Settings, ShoppingBag, Star, Tags, Ticket, Truck, Users, ShieldCheck, UserCircle, Wallet } from "lucide-react";
 
 const links = [
     { href: "/admin", need: "dashboard.view", label: "ড্যাশবোর্ড", icon: LayoutDashboard, exact: true },
@@ -35,7 +35,7 @@ export default function AdminNav({ isOwner, permissions }: { isOwner: boolean; p
                 ...links.filter((l) => may(l.need)),
                 ...(may("settings.manage") ? [{ href: "/admin/payments", label: "পেমেন্ট", icon: Wallet, exact: false }] : []),
                 ...(may("admins.view") ? [{ href: "/admin/admins", label: "অ্যাডমিন", icon: ShieldCheck, exact: false }] : []),
-                ...(may("audit_logs.view") ? [{ href: "/admin/activity", label: "কার্যকলাপ", icon: History, exact: false }] : []),
+                ...(isOwner ? [{ href: "/admin/gateway", label: "পেমেন্ট গেটওয়ে", icon: Wallet, exact: false }] : []),
                 { href: "/admin/profile", label: "আমার প্রোফাইল", icon: UserCircle, exact: false },
             ].map(({ href, label, icon: Icon, exact }) => {
                 const active = exact ? pathname === href : pathname.startsWith(href);

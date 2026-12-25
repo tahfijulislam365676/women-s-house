@@ -213,3 +213,17 @@ html[lang="bn"] select {
     details[open] > :not(summary) { animation: wh-pop 0.25s ease-out backwards; }
     button:not(:disabled):active { scale: 0.96; }
 }
+
+/* mobile menu unfolds from the top, then its rows slide in one by one */
+@keyframes wh-unfold { from { clip-path: inset(0 0 100% 0); opacity: 0; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+@keyframes wh-slide { from { opacity: 0; translate: -18px 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+    .wh-menu { animation: wh-unfold 0.4s ease-out backwards; }
+    .wh-menu > div > * { animation: wh-slide 0.35s ease-out backwards; }
+    .wh-menu > div > :nth-child(2) { animation-delay: 0.05s; }
+    .wh-menu > div > :nth-child(3) { animation-delay: 0.1s; }
+    .wh-menu > div > :nth-child(4) { animation-delay: 0.15s; }
+    .wh-menu > div > :nth-child(5) { animation-delay: 0.2s; }
+    .wh-menu > div > :nth-child(n + 6) { animation-delay: 0.25s; }
+}

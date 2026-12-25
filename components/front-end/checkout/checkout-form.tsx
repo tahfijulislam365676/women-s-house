@@ -17,7 +17,7 @@ const input =
 const card =
     "rounded-2xl border border-[#d7ac3b]/25 bg-linear-to-br from-[#fffdf7] via-[#fffaf0] to-[#f8efd9] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_5px_25px_rgba(180,135,35,0.08)]";
 
-export default function CheckoutForm({ methods }: { methods: ManualMethod[] }) {
+export default function CheckoutForm({ methods, online }: { methods: ManualMethod[]; online: { id: string; label: string }[] }) {
     const [district, setDistrict] = useState("");
     const [method, setMethod] = useState("cod");
     const { locale, t } = useLocale();
@@ -126,7 +126,7 @@ export default function CheckoutForm({ methods }: { methods: ManualMethod[] }) {
                     <div className={card}>
                         <h2 className="mb-4 font-bold text-[#493b25]">{t.checkout.payment}</h2>
                         <div className="space-y-3 text-sm">
-                            {[{ id: "cod", label: t.checkout.cod, hint: t.checkout.codHint }, ...methods.map((m) => ({ id: m.id, label: m.label, hint: m.account }))].map((o) => (
+                            {[{ id: "cod", label: t.checkout.cod, hint: t.checkout.codHint }, ...online.map((g) => ({ ...g, hint: "Online payment" })), ...methods.map((m) => ({ id: m.id, label: m.label, hint: m.account }))].map((o) => (
                                 <label key={o.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border bg-white/70 p-4 ${method === o.id ? "border-[#c2972b]" : "border-[#d7ac3b]/30"}`}>
                                     <input type="radio" name="paymentMethod" value={o.id} checked={method === o.id} onChange={() => setMethod(o.id)} className="mt-1 accent-[#c2972b]" />
                                     <span>

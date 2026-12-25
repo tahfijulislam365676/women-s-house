@@ -1,4 +1,4 @@
-export type PaymentProviderId = "cod" | "bkash" | "nagad" | "online_gateway";
+export type PaymentProviderId = "cod" | "bkash" | "nagad" | "online_gateway" | "sslcommerz" | "aamarpay";
 
 export type PaymentOrder = { id: string; orderNumber: string; amount: number };
 
