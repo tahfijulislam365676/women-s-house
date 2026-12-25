@@ -33,9 +33,8 @@ export default function AdminNav({ isOwner, permissions }: { isOwner: boolean; p
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:pb-6" aria-label="Admin">
             {[
                 ...links.filter((l) => may(l.need)),
-                ...(may("settings.manage") ? [{ href: "/admin/payments", label: "পেমেন্ট", icon: Wallet, exact: false }] : []),
+                ...(may("settings.manage") ? [{ href: "/admin/payments", label: "পেমেন্ট ও গেটওয়ে", icon: Wallet, exact: false }] : []),
                 ...(may("admins.view") ? [{ href: "/admin/admins", label: "অ্যাডমিন", icon: ShieldCheck, exact: false }] : []),
-                ...(isOwner ? [{ href: "/admin/gateway", label: "পেমেন্ট গেটওয়ে", icon: Wallet, exact: false }] : []),
                 { href: "/admin/profile", label: "আমার প্রোফাইল", icon: UserCircle, exact: false },
             ].map(({ href, label, icon: Icon, exact }) => {
                 const active = exact ? pathname === href : pathname.startsWith(href);

@@ -5,37 +5,44 @@ import { GATEWAYS, isGatewayId, type GatewayId } from "./gateway-types";
 
 export type Gateway = { id: GatewayId; label: string; enabled: boolean; sandbox: boolean; creds: Record<string, string> };
 
+// Nothing to set up by hand: the server's own secret Supabase key is used to derive the encryption key.
 function key() {
-    const secret = process.env.PAYMENT_ENCRYPTION_KEY;
-    if (!secret || secret.length < 32) throw new Error("PAYMENT_ENCRYPTION_KEY (32+ characters) is not set");
-    return createHash("sha256").update(secret).digest();
+    const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!secret) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set");
+    return createHash("sha256").update(`payment-gateway:${secret}`).digest();
 }
 
-export function encrypt(value: Record<string, string>) {
+export function encrypt(value: unknown) {
     const iv = randomBytes(12);
     const cipher = createCipheriv("aes-256-gcm", key(), iv);
     const data = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
     return [iv, cipher.getAuthTag(), data].map((b) => b.toString("base64")).join(".");
 }
 
-function decrypt(value: string): Record<string, string> {
+function decrypt(value: string) {
     const [iv, tag, body] = value.split(".").map((p) => Buffer.from(p, "base64"));
     const decipher = createDecipheriv("aes-256-gcm", key(), iv);
     decipher.setAuthTag(tag);
     return JSON.parse(Buffer.concat([decipher.update(body), decipher.final()]).toString("utf8"));
 }
 
-/** Unreadable or missing settings give an empty list, so the shop keeps working with COD. */
+export const settingKey = (id: GatewayId) => `gateway_${id}`;
+
+/**
+ * Kept as private rows of the existing site_settings table, so no migration is needed.
+ * The whole record is encrypted, so it cannot be read or altered from the database side.
+ * Unreadable or missing settings give an empty list, so the shop keeps working with COD.
+ */
 export async function listGateways(): Promise<Gateway[]> {
     try {
-        const { data } = await createAdminClient().from("payment_gateways").select("*");
+        const ids = Object.keys(GATEWAYS) as GatewayId[];
+        const { data } = await createAdminClient().from("site_settings").select("key, value").in("key", ids.map(settingKey));
         return (data ?? []).flatMap((row) => {
-            const id = String(row.provider);
-            if (!isGatewayId(id)) return [];
             try {
-                return [{ id, label: row.label || GATEWAYS[id].label, enabled: row.enabled, sandbox: row.sandbox, creds: decrypt(row.credentials) }];
+                const saved = decrypt((row.value as { data: string }).data) as Gateway;
+                return isGatewayId(saved.id) && row.key === settingKey(saved.id) ? [saved] : [];
             } catch (error) {
-                console.error("gateway settings unreadable", id, error);
+                console.error("gateway settings unreadable", row.key, error);
                 return [];
             }
         });
