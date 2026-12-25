@@ -21,10 +21,9 @@ export const getSessionProfile = cache(async (): Promise<SessionProfile | null> 
     if (!isSupabaseConfigured()) return null;
 
     const supabase = await createClient();
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return null;
+    const { data: auth } = await supabase.auth.getClaims();
+    if (!auth) return null;
+    const user = { id: auth.claims.sub, email: auth.claims.email };
 
     // Ask for everything at once instead of one query after another.
     const [{ data: profile, error }, owner, mine] = await Promise.all([
